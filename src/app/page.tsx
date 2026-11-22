@@ -2,6 +2,6 @@ import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <Button >Explore Equiperent</Button>
+    <h2>Homepage</h2>
   );
 }
