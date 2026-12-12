@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
-import Navbar from "@/components/shared/Navbar";
+// import { Toaster } from "@/components/ui/toast";
+import { ToastContainer } from "react-toastify";
 
 export const metadata: Metadata = {
   title: "EquipRent — Equipment Rental Marketplace",
@@ -22,8 +23,11 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <Navbar />
-          <main>{children}</main>
+          
+          <main>
+            {children}
+            <ToastContainer />
+            </main>
         </ThemeProvider>
       </body>
     </html>
