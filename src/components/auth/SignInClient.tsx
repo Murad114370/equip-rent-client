@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig } from "framer-motion";
 import { toast } from "react-toastify";
@@ -21,8 +22,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
+const COLLAGE_ITEMS = [
+  {
+    src: "/images/collage-camera.jpg",
+    alt: "Professional camera with lens available for photography rental",
+    label: "Cameras",
+    price: "৳2,500/day",
+  },
+  {
+    src: "/images/industrial-generator.avif",
+    alt: "Industrial generator available for event and site power",
+    label: "Generators",
+    price: "৳8,500/day",
+  },
+  {
+    src: "/images/excavator-construction.webp",
+    alt: "Excavator working on a construction site",
+    label: "Excavators",
+    price: "৳18,000/day",
+  },
+  {
+    src: "/images/sound-system-speakers.webp",
+    alt: "Concert sound system speakers set up for a live event",
+    label: "Sound Systems",
+    price: "৳9,000/day",
+  },
+];
+
 const RentWordmark = () => (
-  <span className="inline-flex shrink-0 items-center whitespace-nowrap font-serif text-[22px] font-bold tracking-tight text-white">
+  <span className="inline-flex shrink-0 items-center whitespace-nowrap font-serif text-[21px] font-bold tracking-tight text-white">
     <span>Equip</span>
     <motion.span
       animate={{
@@ -47,7 +75,7 @@ const RentWordmark = () => (
 );
 
 const MobileRentWordmark = () => (
-  <span className="inline-flex shrink-0 items-center whitespace-nowrap font-serif text-[20px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
+  <span className="inline-flex shrink-0 items-center whitespace-nowrap font-serif text-[19px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
     <span>Equip</span>
     <motion.span
       animate={{
@@ -89,48 +117,48 @@ const SignInClient = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const cleanEmail = email.trim();
-  if (!cleanEmail || !password) {
-    toast.error("Please enter both your email and password.");
-    return;
-  }
-
-  setIsLoading(true);
-
-  try {
-    const { data, error } = await authClient.signIn.email({
-      email: cleanEmail,
-      password,
-      rememberMe: true,
-    });
-
-    if (error) {
-      toast.error(error.message || "Invalid email or password.");
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      toast.error("Please enter both your email and password.");
       return;
     }
 
-    if (data) {
-      toast.success(
-        <div>
-          <p className="font-semibold">
-            Hello {data.user?.name || "back"}, welcome to EquipRent!
-          </p>
-          <p className="text-xs">Login successful!</p>
-        </div>
-      );
-      setTimeout(() => {
-        router.push("/");
-        router.refresh();
-      }, 600);
+    setIsLoading(true);
+
+    try {
+      const { data, error } = await authClient.signIn.email({
+        email: cleanEmail,
+        password,
+        rememberMe: true,
+      });
+
+      if (error) {
+        toast.error(error.message || "Invalid email or password.");
+        return;
+      }
+
+      if (data) {
+        toast.success(
+          <div>
+            <p className="font-semibold">
+              Hello {data.user?.name || "back"}, welcome to EquipRent!
+            </p>
+            <p className="text-xs">Login successful!</p>
+          </div>
+        );
+        setTimeout(() => {
+          router.push("/");
+          router.refresh();
+        }, 600);
+      }
+    } catch {
+      toast.error("Unable to sign in right now. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
-  } catch {
-    toast.error("Unable to sign in right now. Please try again.");
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
   const handleGoogleLogin = async () => {
     setIsGoogleLoading(true);
@@ -153,91 +181,141 @@ const SignInClient = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="relative flex min-h-[calc(100vh-5rem)] items-center justify-center overflow-hidden bg-gradient-to-b from-teal-900/5 via-white to-green-600/5 px-4 py-12 sm:px-6 lg:px-8 dark:from-[#0B0F17] dark:via-[#0E1420] dark:to-[#0B0F17]">
-        {/* Subtle Ambient Background Glow */}
+      <section className="relative flex min-h-[calc(100vh-5rem)] items-center justify-center overflow-hidden bg-gradient-to-b from-teal-900/5 via-white to-green-600/5 px-4 py-7 sm:px-6 lg:px-8 dark:from-[#0B0F17] dark:via-[#0E1420] dark:to-[#0B0F17]">
+        {/* Ambient Background Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-teal-900/15 to-green-600/15 blur-3xl dark:from-teal-500/10 dark:to-emerald-500/10"
+          className="pointer-events-none absolute -top-20 left-1/2 h-72 w-[34rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-teal-900/15 to-green-600/15 blur-3xl dark:from-teal-500/10 dark:to-emerald-500/10"
         />
 
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-2xl border border-teal-900/15 bg-white shadow-[0_20px_50px_rgba(19,78,74,0.10)] lg:grid-cols-12 dark:border-white/10 dark:bg-[#111827] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
         >
-          {/* Left Brand & Value Panel (Desktop) */}
-          <div className="relative hidden flex-col justify-between bg-gradient-to-br from-teal-900 to-green-600 p-10 text-white lg:col-span-5 lg:flex dark:border-r dark:border-white/10 dark:from-[#0e241b] dark:via-[#0b1b14] dark:to-[#07110d]">
-            <div className="space-y-6">
-              <Link href="/" className="inline-flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-green-300 backdrop-blur-xs">
+          {/* Left Showcase & Visual Panel */}
+          <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-teal-900 via-teal-800 to-green-700 p-7 text-white lg:col-span-5 lg:flex dark:border-r dark:border-white/10 dark:from-[#0E241B] dark:via-[#0B1B14] dark:to-[#07110D]">
+            {/* Top Brand + Value Copy */}
+            <div className="space-y-4">
+              <Link href="/" className="inline-flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-green-300 backdrop-blur-xs">
                   <Cog className="h-5 w-5 animate-spin [animation-duration:10s]" />
                 </div>
                 <RentWordmark />
               </Link>
 
-              <div className="space-y-3 pt-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-green-100 ring-1 ring-green-300/30">
-                  <ShieldCheck className="h-3.5 w-3.5 text-green-300" />
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-green-100 ring-1 ring-green-300/30">
+                  <ShieldCheck className="h-3 w-3 text-green-300" />
                   Trusted Equipment Network
                 </span>
-                <h1 className="text-2xl font-bold leading-snug tracking-tight text-white xl:text-3xl">
+                <h1 className="text-xl font-bold leading-snug tracking-tight text-white xl:text-2xl">
                   Pick up right where your projects left off.
                 </h1>
-                <p className="text-sm leading-relaxed text-teal-50/85">
-                  Manage active equipment rentals, schedule pickups and returns,
-                  and keep your job sites moving smoothly.
+                <p className="text-xs leading-relaxed text-teal-50/85">
+                  Track active rentals, coordinate pickups, and manage your
+                  equipment schedule in one workspace.
                 </p>
               </div>
             </div>
 
-            <ul className="space-y-3.5 border-t border-white/15 pt-6 text-sm text-teal-50/90">
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-green-300" />
+            {/* Middle Equipment Collage (2x2) */}
+            <div className="my-4 space-y-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                {COLLAGE_ITEMS.map((item, index) => (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.15 + index * 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/15 bg-slate-950/30 shadow-md"
+                  >
+                    <Image
+                      src={item.src}
+                      alt={item.alt}
+                      fill
+                      priority={index < 2}
+                      sizes="(min-width: 1024px) 18vw, 0px"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
+                    <div className="absolute right-2 bottom-2 left-2 flex items-end justify-between gap-1 text-white">
+                      <p className="text-[11px] font-semibold leading-tight">
+                        {item.label}
+                      </p>
+                      <span className="shrink-0 rounded-md bg-emerald-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200 ring-1 ring-emerald-300/30 backdrop-blur-xs">
+                        {item.price}
+                      </span>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between rounded-lg bg-white/10 px-3 py-2 text-white ring-1 ring-white/15 backdrop-blur-xs">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+                  </span>
+                  <span className="text-[11px] font-medium">
+                    Pickups • Returns • Fleet Status
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-emerald-200">
+                  Live Fleet
+                </span>
+              </div>
+            </div>
+
+            {/* Bottom Aligned Trust Points */}
+            <ul className="space-y-2 border-t border-white/15 pt-4 text-xs text-teal-50/90">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-300" />
                 <span>Real-time booking &amp; return schedules</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-green-300" />
-                <span>Verified tools &amp; commercial machinery</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-green-300" />
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-300" />
                 <span>One-click sign-in with Google or email</span>
               </li>
             </ul>
           </div>
 
-          {/* Right Sign-In Form */}
-          <div className="p-6 sm:p-10 lg:col-span-7">
-            <div className="mx-auto w-full max-w-md space-y-6">
+          {/* Right Compact Sign-In Form */}
+          <div className="flex flex-col justify-center p-5 sm:p-8 lg:col-span-7">
+            <div className="mx-auto w-full max-w-md space-y-4.5">
               {/* Mobile Brand Header */}
-              <div className="flex items-center gap-2.5 lg:hidden">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-900 to-green-600 text-white">
-                  <Cog className="h-5 w-5" />
+              <div className="flex items-center gap-2 lg:hidden">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-900 to-green-600 text-white">
+                  <Cog className="h-4 w-4" />
                 </div>
                 <MobileRentWordmark />
               </div>
 
-              <div className="space-y-1.5">
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <div className="space-y-1">
+                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
                   Welcome back
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-xs text-slate-600 sm:text-sm dark:text-slate-400">
                   Sign in to access your EquipRent account
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
                 {/* Email */}
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label
                     htmlFor="email"
-                    className="text-sm font-medium text-slate-700 dark:text-slate-200"
+                    className="text-xs font-medium text-slate-700 sm:text-sm dark:text-slate-200"
                   >
                     Email
                   </Label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
+                    <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <Input
                       id="email"
                       name="email"
@@ -247,14 +325,14 @@ const SignInClient = () => {
                       value={email}
                       onChange={handleEmailChange}
                       placeholder="you@example.com"
-                      className="h-10 rounded-lg border-slate-200 bg-slate-50/50 pr-9 pl-10 text-sm focus-visible:border-green-600 focus-visible:ring-green-600/20 dark:border-white/10 dark:bg-[#1E293B]/60 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus-visible:border-emerald-400"
+                      className="h-9.5 rounded-lg border-slate-200 bg-slate-50/50 pr-9 pl-9.5 text-sm focus-visible:border-green-600 focus-visible:ring-green-600/20 dark:border-white/10 dark:bg-[#1E293B]/60 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus-visible:border-emerald-400"
                     />
                     {email && (
                       <button
                         type="button"
                         onClick={handleClearEmail}
                         aria-label="Clear email"
-                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-slate-200"
+                        className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600 dark:hover:bg-white/10 dark:hover:text-slate-200"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -263,15 +341,15 @@ const SignInClient = () => {
                 </div>
 
                 {/* Password */}
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label
                     htmlFor="password"
-                    className="text-sm font-medium text-slate-700 dark:text-slate-200"
+                    className="text-xs font-medium text-slate-700 sm:text-sm dark:text-slate-200"
                   >
                     Password
                   </Label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-400" />
+                    <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <Input
                       id="password"
                       name="password"
@@ -281,13 +359,13 @@ const SignInClient = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className="h-10 rounded-lg border-slate-200 bg-slate-50/50 pr-10 pl-10 text-sm focus-visible:border-green-600 focus-visible:ring-green-600/20 dark:border-white/10 dark:bg-[#1E293B]/60 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus-visible:border-emerald-400"
+                      className="h-9.5 rounded-lg border-slate-200 bg-slate-50/50 pr-9 pl-9.5 text-sm focus-visible:border-green-600 focus-visible:ring-green-600/20 dark:border-white/10 dark:bg-[#1E293B]/60 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus-visible:border-emerald-400"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-200"
+                      className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -321,7 +399,7 @@ const SignInClient = () => {
               {/* Divider */}
               <div className="relative flex items-center justify-center">
                 <div className="w-full border-t border-slate-200 dark:border-white/10" />
-                <span className="bg-white px-3 text-xs font-medium uppercase tracking-wider text-slate-400 dark:bg-[#111827] dark:text-slate-400">
+                <span className="bg-white px-3 text-xs font-medium uppercase tracking-wider text-slate-400 dark:bg-[#111827]">
                   Or continue with
                 </span>
                 <div className="w-full border-t border-slate-200 dark:border-white/10" />
@@ -368,8 +446,7 @@ const SignInClient = () => {
                 )}
               </button>
 
-              {/* Redirect Link to Register Page */}
-              <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-center text-xs text-slate-600 sm:text-sm dark:text-slate-400">
                 Don&apos;t have an account?{" "}
                 <Link
                   href="/signup"

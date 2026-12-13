@@ -20,7 +20,36 @@ export const auth = betterAuth({
     },
   },
 
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const normalizedRole =
+            user.role === "owner" || user.role === "customer"
+              ? user.role
+              : "customer";
+          return { data: { ...user, role: normalizedRole } };
+        },
+      },
+      update: {
+        before: async (user) => {
+          // client থেকে role বদলানো যাবে না (admin role শুধু DB/backend থেকে বদলাবে)
+          const { role, ...rest } = user;
+          return { data: rest };
+        },
+      },
+    },
+  },
+
+
   emailAndPassword: {
     enabled: true,
+  },
+
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
   },
 });
