@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/session";
-import AddEquipmentForm from "@/components/dashboard/owner/AddEquipmentForm";
+import EquipmentForm from "@/components/dashboard/owner/EquipmentForm";
 
 export const metadata: Metadata = {
   title: "Add Equipment | EquipRent",
@@ -19,7 +19,7 @@ const AddEquipmentPage = async () => {
         </p>
       </div>
 
-      <AddEquipmentForm />
+      <EquipmentForm />
     </div>
   );
 };

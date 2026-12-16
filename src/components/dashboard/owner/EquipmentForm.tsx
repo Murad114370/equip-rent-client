@@ -1,7 +1,11 @@
 "use client";
 
+
+import { useRouter } from "next/navigation";
+import { Loader2, PlusCircle, Save, Upload, X } from "lucide-react";
+import { EquipmentStatusBadge } from "@/components/dashboard/shared/EquipmentStatusBadge";
+import type { EquipmentDetails } from "@/types/equipment";
 import { useState } from "react";
-import { Loader2, PlusCircle, Upload, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +48,22 @@ const INITIAL_FORM: FormState = {
   image: "",
   terms: "",
 };
+
+
+const toFormState = (e: EquipmentDetails): FormState => ({
+  name: e.name,
+  description: e.description,
+  category: e.category,
+  location: e.location,
+  rentalPrice: String(e.rentalPrice),
+  rentalType: e.rentalType,
+  availableQuantity: String(e.availableQuantity),
+  condition: e.condition,
+  brand: e.brand,
+  model: e.model,
+  image: e.image ?? "",
+  terms: e.terms,
+});
 
 const inputClass =
   "h-9.5 rounded-lg border-slate-200 bg-slate-50/50 text-sm focus-visible:border-green-600 focus-visible:ring-green-600/20 dark:border-white/10 dark:bg-[#1E293B]/60 dark:text-slate-100 dark:focus-visible:border-emerald-400";
@@ -89,11 +109,16 @@ const Field = ({
   </div>
 );
 
-const AddEquipmentForm = () => {
+const EquipmentForm = ({ equipment }: { equipment?: EquipmentDetails }) => {
+  const router = useRouter();
+  const isEdit = Boolean(equipment);
   const { data: session } = authClient.useSession();
-  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [form, setForm] = useState<FormState>(
+    equipment ? toFormState(equipment) : INITIAL_FORM
+  );
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -132,16 +157,27 @@ const AddEquipmentForm = () => {
 
     setIsSubmitting(true);
     try {
-      await apiFetch("/api/equipment", {
-        method: "POST",
-        body: JSON.stringify({
-          ...form,
-          rentalPrice: Number(form.rentalPrice),
-          availableQuantity: Number(form.availableQuantity),
-        }),
+      const payload = JSON.stringify({
+        ...form,
+        rentalPrice: Number(form.rentalPrice),
+        availableQuantity: Number(form.availableQuantity),
       });
-      toast.success("Equipment submitted! It will be listed after admin approval.");
-      setForm(INITIAL_FORM);
+
+      if (isEdit && equipment) {
+        await apiFetch(`/api/equipment/${equipment.id}`, {
+          method: "PUT",
+          body: payload,
+        });
+        toast.success("Equipment updated successfully!");
+        router.push("/dashboard/owner/my-equipment");
+        router.refresh();
+      } else {
+        await apiFetch("/api/equipment", { method: "POST", body: payload });
+        toast.success(
+          "Equipment submitted! It will be listed after admin approval."
+        );
+        setForm(INITIAL_FORM);
+      }
     } catch (error) {
       if (error instanceof ApiError && error.errors?.length) {
         toast.error(error.errors[0]);
@@ -371,11 +407,15 @@ const AddEquipmentForm = () => {
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Status</p>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            Pending
-          </span>
+          <EquipmentStatusBadge status={equipment?.status ?? "pending"} />
         </div>
+
+        {equipment?.status === "rejected" && (
+          <p className="text-sm text-amber-700 dark:text-amber-300">
+            This listing was rejected. Saving your changes will resubmit it for admin
+            approval.
+          </p>
+        )}
       </div>
 
       <button
@@ -386,12 +426,16 @@ const AddEquipmentForm = () => {
         {isSubmitting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Submitting...
+            {isEdit ? "Saving..." : "Submitting..."}
           </>
         ) : (
           <>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Equipment
+            {isEdit ? (
+              <Save className="mr-2 h-4 w-4" />
+            ) : (
+              <PlusCircle className="mr-2 h-4 w-4" />
+            )}
+            {isEdit ? "Save Changes" : "Add Equipment"}
           </>
         )}
       </button>
@@ -399,4 +443,4 @@ const AddEquipmentForm = () => {
   );
 };
 
-export default AddEquipmentForm;
+export default EquipmentForm;
