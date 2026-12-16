@@ -6,14 +6,23 @@ import { ApiError, apiFetch } from "@/lib/api";
 import EquipmentForm from "./EquipmentForm";
 import type { EquipmentDetails } from "@/types/equipment";
 
-const EditEquipment = ({ id }: { id: string }) => {
+type Props = { id: string; variant?: "owner" | "admin" };
+
+const EditEquipment = ({ id, variant = "owner" }: Props) => {
+  const isAdmin = variant === "admin";
+  // Owner শুধু নিজেরটা পাবে; Admin যেকোনোটা
+  const endpoint = isAdmin ? `/api/equipment/${id}` : `/api/equipment/my/${id}`;
+  const backHref = isAdmin
+    ? "/dashboard/admin/all-equipment"
+    : "/dashboard/owner/my-equipment";
+
   const [equipment, setEquipment] = useState<EquipmentDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    apiFetch<{ data: EquipmentDetails }>(`/api/equipment/my/${id}`)
+    apiFetch<{ data: EquipmentDetails }>(endpoint)
       .then((res) => {
         if (active) setEquipment(res.data);
       })
@@ -29,17 +38,17 @@ const EditEquipment = ({ id }: { id: string }) => {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [endpoint]);
 
   if (error) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl border border-teal-900/10 bg-card px-4 py-14 text-center dark:border-white/10">
         <p className="text-sm font-medium">{error}</p>
         <Link
-          href="/dashboard/owner/my-equipment"
+          href={backHref}
           className="text-sm font-semibold text-teal-800 hover:underline dark:text-emerald-400"
         >
-          Back to My Equipment
+          {isAdmin ? "Back to All Equipment" : "Back to My Equipment"}
         </Link>
       </div>
     );
@@ -58,7 +67,9 @@ const EditEquipment = ({ id }: { id: string }) => {
     );
   }
 
-  return <EquipmentForm key={equipment.id} equipment={equipment} />;
+  return (
+    <EquipmentForm key={equipment.id} equipment={equipment} variant={variant} />
+  );
 };
 
 export default EditEquipment;

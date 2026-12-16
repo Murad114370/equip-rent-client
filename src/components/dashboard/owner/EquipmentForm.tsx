@@ -109,9 +109,17 @@ const Field = ({
   </div>
 );
 
-const EquipmentForm = ({ equipment }: { equipment?: EquipmentDetails }) => {
+const EquipmentForm = ({
+  equipment,
+  variant = "owner",
+}: {
+  equipment?: EquipmentDetails;
+  variant?: "owner" | "admin";
+}) => {
   const router = useRouter();
+  const isAdmin = variant === "admin";
   const isEdit = Boolean(equipment);
+
   const { data: session } = authClient.useSession();
   const [form, setForm] = useState<FormState>(
     equipment ? toFormState(equipment) : INITIAL_FORM
@@ -164,12 +172,18 @@ const EquipmentForm = ({ equipment }: { equipment?: EquipmentDetails }) => {
       });
 
       if (isEdit && equipment) {
-        await apiFetch(`/api/equipment/${equipment.id}`, {
-          method: "PUT",
-          body: payload,
-        });
+        await apiFetch(
+          isAdmin
+            ? `/api/admin/equipment/${equipment.id}`
+            : `/api/equipment/${equipment.id}`,
+          { method: "PUT", body: payload }
+        );
         toast.success("Equipment updated successfully!");
-        router.push("/dashboard/owner/my-equipment");
+        router.push(
+          isAdmin
+            ? "/dashboard/admin/all-equipment"
+            : "/dashboard/owner/my-equipment"
+        );
         router.refresh();
       } else {
         await apiFetch("/api/equipment", { method: "POST", body: payload });
@@ -190,6 +204,9 @@ const EquipmentForm = ({ equipment }: { equipment?: EquipmentDetails }) => {
       setIsSubmitting(false);
     }
   };
+
+   const ownerName = equipment?.owner.name ?? session?.user?.name ?? "...";
+  const ownerEmail = equipment?.owner.email ?? session?.user?.email ?? "...";
 
   return (
     <form
@@ -399,18 +416,18 @@ const EquipmentForm = ({ equipment }: { equipment?: EquipmentDetails }) => {
       <div className="grid gap-3 rounded-lg border border-teal-900/10 bg-slate-50/70 p-3 text-sm sm:grid-cols-3 dark:border-white/10 dark:bg-white/[0.03]">
         <div>
           <p className="text-xs text-muted-foreground">Owner</p>
-          <p className="truncate font-medium">{session?.user?.name ?? "..."}</p>
+          <p className="truncate font-medium">{ownerName}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Owner Email</p>
-          <p className="truncate font-medium">{session?.user?.email ?? "..."}</p>
+          <p className="truncate font-medium">{ownerEmail}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Status</p>
           <EquipmentStatusBadge status={equipment?.status ?? "pending"} />
         </div>
 
-        {equipment?.status === "rejected" && (
+        {equipment?.status === "rejected" && !isAdmin && (
           <p className="text-sm text-amber-700 dark:text-amber-300">
             This listing was rejected. Saving your changes will resubmit it for admin
             approval.
