@@ -47,22 +47,28 @@ export function DashboardSidebar({ user }: { user: DashboardUser }) {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   const handleLogout = async () => {
+    if (isLoggingOut) return;
+
     setIsLoggingOut(true);
     setOpenMobile(false);
 
-    await authClient.signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          toast.success("Logged out successfully!");
-          router.push("/signin");
-          router.refresh();
-        },
-        onError: (ctx) => {
-          toast.error(ctx.error.message || "Failed to log out.");
-          setIsLoggingOut(false);
-        },
-      },
-    });
+    try {
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        toast.error(error.message || "Failed to log out.");
+        return;
+      }
+
+      toast.success("Logged out successfully!");
+      router.push("/signin");
+      router.refresh();
+    } catch {
+      toast.error("Failed to log out. Please try again.");
+    } finally {
+      // সফল বা ব্যর্থ, দুই ক্ষেত্রেই বাটন আবার স্বাভাবিক হবে
+      setIsLoggingOut(false);
+    }
   };
 
   return (
