@@ -24,3 +24,5 @@ export type EquipmentDetails = Equipment & {
   createdAt: string;
   updatedAt: string;
 };
+
+export type FavoriteEquipment = Equipment & { favoritedAt: string };
