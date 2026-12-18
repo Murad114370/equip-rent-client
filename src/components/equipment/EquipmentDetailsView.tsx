@@ -1,5 +1,6 @@
 "use client";
 
+import BookEquipment from "./BookEquipment";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -255,6 +256,11 @@ const EquipmentDetailsView = ({ id }: { id: string }) => {
                             </div>
                         )}
                         {/* Book Now পরের ধাপে এখানে বসবে */}
+                        {isCustomer && equipment.status === "approved" && (
+                            <div className="mt-3">
+                                <BookEquipment equipment={equipment} />
+                            </div>
+                        )}
                     </div>
 
                     <div className={cardClass}>
