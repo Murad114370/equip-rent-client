@@ -12,16 +12,18 @@ export function usePaginatedList<T>(
   search = ""
 ) {
   const [page, setPage] = useState(1);
-  const [prevSearch, setPrevSearch] = useState(search);
   const [result, setResult] = useState<ListResponse<T> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
-  // সার্চ বদলালে প্রথম পাতায় ফিরি (render-এর সময় state মেলানোর নিয়ম)
-  if (search !== prevSearch) {
-    setPrevSearch(search);
+  // সার্চ বা ফিল্টার বদলালে প্রথম পাতায় ফিরি (render-এর সময় state মেলানোর নিয়ম)
+  const resetKey = `${basePath}|${search}`;
+  const [prevKey, setPrevKey] = useState(resetKey);
+  if (resetKey !== prevKey) {
+    setPrevKey(resetKey);
     setPage(1);
     setResult(null);
+    setError(null);
   }
 
   const load = useCallback(
@@ -34,8 +36,9 @@ export function usePaginatedList<T>(
         });
         if (query) params.set("search", query);
 
+        const separator = basePath.includes("?") ? "&" : "?";
         const res = await apiFetch<ListResponse<T>>(
-          `${basePath}?${params.toString()}`
+          `${basePath}${separator}${params.toString()}`
         );
         if (id === requestId.current) setResult(res);
       } catch (err) {
