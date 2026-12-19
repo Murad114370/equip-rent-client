@@ -23,13 +23,34 @@ const cardVariants: Variants = {
   },
 };
 
+const STATUS_BADGE = {
+  available: {
+    label: "Available",
+    className: "bg-emerald-500/90 text-white",
+  },
+  reserved: {
+    label: "Fully reserved",
+    className: "bg-amber-500/90 text-white",
+  },
+  unavailable: {
+    label: "Unavailable",
+    className: "bg-slate-800/85 text-slate-100",
+  },
+} as const;
+
 type Props = {
   equipment: Equipment;
   detailsHref: string;
 };
 
 const EquipmentCard = ({ equipment, detailsHref }: Props) => {
-  const available = equipment.availableQuantity > 0;
+  const stock = equipment.availability?.stock ?? equipment.availableQuantity;
+  const freeUnits =
+    equipment.availability?.available ?? equipment.availableQuantity;
+  const badge =
+    STATUS_BADGE[
+    stock <= 0 ? "unavailable" : freeUnits > 0 ? "available" : "reserved"
+    ];
 
   return (
     <motion.article
@@ -61,14 +82,13 @@ const EquipmentCard = ({ equipment, detailsHref }: Props) => {
         <span
           className={cn(
             "absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm backdrop-blur-sm",
-            available
-              ? "bg-emerald-500/90 text-white"
-              : "bg-slate-800/85 text-slate-100"
+            badge.className
           )}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" />
-          {available ? "Available" : "Unavailable"}
+          {badge.label}
         </span>
+
       </div>
 
       {/* Body */}

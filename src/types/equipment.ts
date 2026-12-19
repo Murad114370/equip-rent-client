@@ -2,6 +2,12 @@ export type RentalType = "Daily" | "Weekly" | "Monthly";
 
 export type EquipmentStatus = "pending" | "approved" | "rejected";
 
+export type EquipmentAvailability = {
+  stock: number;
+  reserved: number;
+  available: number;
+};
+
 export type Equipment = {
   id: string;
   name: string;
@@ -12,6 +18,7 @@ export type Equipment = {
   availableQuantity: number;
   image?: string | null;
   status: EquipmentStatus;
+  availability?: EquipmentAvailability;
 };
 
 export type EquipmentDetails = Equipment & {
@@ -23,8 +30,6 @@ export type EquipmentDetails = Equipment & {
   owner: { name: string; email: string; image?: string | null };
   createdAt: string;
   updatedAt: string;
-  // শুধু Details API দেয়; অন্য জায়গায় থাকে না
-  availability?: { stock: number; reserved: number; available: number };
 };
 
 export type FavoriteEquipment = Equipment & { favoritedAt: string };
