@@ -18,6 +18,16 @@ export const auth = betterAuth({
         input: true,
         defaultValue: "customer",
       },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      address: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
 
@@ -54,7 +64,7 @@ export const auth = betterAuth({
     },
   },
 
-    plugins: [
+  plugins: [
     jwt({
       jwt: {
         // টোকেনে শুধু দরকারি তথ্য। role এখানে রাখছি না, Express ডাটাবেস থেকে নেবে।
