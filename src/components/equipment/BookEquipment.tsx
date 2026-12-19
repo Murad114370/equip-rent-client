@@ -19,6 +19,7 @@ import { formatCurrency } from "@/lib/format";
 import { calculateRental, getTodayInDhaka } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import type { EquipmentDetails, RentalType } from "@/types/equipment";
+import { useEffect } from "react";
 
 const UNIT_LABEL: Record<RentalType, string> = {
   Daily: "day",
@@ -52,10 +53,51 @@ const INITIAL_FORM: FormState = {
   notes: "",
 };
 
+type Availability = { stock: number; reserved: number; available: number };
+
 const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [availability, setAvailability] = useState<Availability | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const rangeReady =
+    Boolean(form.startDate) &&
+    Boolean(form.endDate) &&
+    form.endDate >= form.startDate;
+
+  useEffect(() => {
+    if (!open || !rangeReady) return;
+
+    let active = true;
+    const timer = setTimeout(() => {
+      setChecking(true);
+      apiFetch<{ data: Availability }>(
+        `/api/equipment/${equipment.id}/availability?startDate=${form.startDate}&endDate=${form.endDate}`
+      )
+        .then((res) => {
+          if (active) setAvailability(res.data);
+        })
+        .catch(() => {
+          if (active) setAvailability(null);
+        })
+        .finally(() => {
+          if (active) setChecking(false);
+        });
+    }, 300);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, rangeReady, form.startDate, form.endDate, equipment.id]);
+
+  const rangeAvailability = rangeReady ? availability : null;
+  const maxQty = rangeAvailability
+    ? rangeAvailability.available
+    : equipment.availableQuantity;
 
   const today = getTodayInDhaka();
   const available = equipment.availableQuantity > 0;
@@ -90,12 +132,11 @@ const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
     if (form.endDate < form.startDate) {
       return "End date cannot be before the start date.";
     }
-    if (
-      !Number.isInteger(quantity) ||
-      quantity < 1 ||
-      quantity > equipment.availableQuantity
-    ) {
-      return `Quantity must be between 1 and ${equipment.availableQuantity}.`;
+    if (rangeAvailability && rangeAvailability.available < 1) {
+      return "No units are available for the selected dates. Please choose different dates.";
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxQty) {
+      return `Quantity must be between 1 and ${maxQty}.`;
     }
     if (!PHONE_REGEX.test(form.contactNumber.replace(/[\s-]/g, ""))) {
       return "Enter a valid Bangladeshi mobile number (e.g. 01712345678).";
@@ -216,19 +257,37 @@ const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
                   className={inputClass}
                 />
               </div>
+              {rangeReady && (
+                <p
+                  className={cn(
+                    "text-xs font-medium",
+                    checking || !rangeAvailability
+                      ? "text-muted-foreground"
+                      : rangeAvailability.available > 0
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-red-600 dark:text-red-400"
+                  )}
+                >
+                  {checking
+                    ? "Checking availability..."
+                    : rangeAvailability
+                      ? `${rangeAvailability.available} of ${rangeAvailability.stock} unit(s) available for these dates`
+                      : ""}
+                </p>
+              )}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="quantity" className="text-xs sm:text-sm">
-                  Required Quantity (max {equipment.availableQuantity})
+                  Required Quantity (max {maxQty})
                 </Label>
                 <Input
                   id="quantity"
                   name="quantity"
                   type="number"
                   min={1}
-                  max={equipment.availableQuantity}
+                  max={Math.max(1, maxQty)}
                   step={1}
                   value={form.quantity}
                   onChange={handleChange}
