@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarCheck, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,6 @@ import { formatCurrency } from "@/lib/format";
 import { calculateRental, getTodayInDhaka } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import type { EquipmentDetails, RentalType } from "@/types/equipment";
-import { useEffect } from "react";
 
 const UNIT_LABEL: Record<RentalType, string> = {
   Daily: "day",
@@ -260,7 +259,7 @@ const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
               {rangeReady && (
                 <p
                   className={cn(
-                    "text-xs font-medium",
+                    "text-xs font-medium sm:col-span-2",
                     checking || !rangeAvailability
                       ? "text-muted-foreground"
                       : rangeAvailability.available > 0
