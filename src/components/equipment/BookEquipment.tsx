@@ -116,8 +116,11 @@ const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
     }
 
     setIsSubmitting(true);
+    let redirecting = false;
+
     try {
-      await apiFetch("/api/bookings", {
+      // ১. booking তৈরি (pending)
+      const booking = await apiFetch<{ data: { id: string } }>("/api/bookings", {
         method: "POST",
         body: JSON.stringify({
           equipmentId: equipment.id,
@@ -130,20 +133,29 @@ const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
         }),
       });
 
-      // TODO (পরের ধাপ): এখানে Stripe Checkout session তৈরি করে redirect হবে
-      toast.success("Booking created! Payment step comes next.");
-      setOpen(false);
-      setForm(INITIAL_FORM);
+      // ২. Stripe Checkout session তৈরি করে সেখানে পাঠানো
+      const checkout = await apiFetch<{ url: string }>(
+        "/api/payments/checkout-session",
+        {
+          method: "POST",
+          body: JSON.stringify({ bookingId: booking.data.id }),
+        }
+      );
+
+      redirecting = true;
+      toast.info("Redirecting to secure payment...");
+      window.location.assign(checkout.url);
     } catch (err) {
       if (err instanceof ApiError && err.errors?.length) {
         toast.error(err.errors[0]);
       } else {
         toast.error(
-          err instanceof Error ? err.message : "Failed to create booking."
+          err instanceof Error ? err.message : "Failed to start the booking."
         );
       }
     } finally {
-      setIsSubmitting(false);
+      // redirect চলাকালীন বাটন "loading" থাকুক
+      if (!redirecting) setIsSubmitting(false);
     }
   };
 
@@ -318,10 +330,10 @@ const BookEquipment = ({ equipment }: { equipment: EquipmentDetails }) => {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Confirming...
+                    Processing...
                   </>
                 ) : (
-                  "Confirm Booking"
+                  "Confirm & Pay"
                 )}
               </button>
             </DialogFooter>
