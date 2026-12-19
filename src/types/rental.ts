@@ -30,3 +30,16 @@ export type Pagination = {
   total: number;
   totalPages: number;
 };
+
+// Owner ও Admin-এর তালিকার জন্য
+export type StaffRental = Rental & {
+  days: number;
+  customerName: string;
+  customerEmail: string;
+  contactNumber: string;
+  deliveryAddress: string;
+  notes: string;
+  ownerName: string;
+  ownerEmail: string;
+  cancellable: boolean;
+};
