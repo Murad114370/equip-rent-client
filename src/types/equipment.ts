@@ -23,6 +23,8 @@ export type EquipmentDetails = Equipment & {
   owner: { name: string; email: string; image?: string | null };
   createdAt: string;
   updatedAt: string;
+  // শুধু Details API দেয়; অন্য জায়গায় থাকে না
+  availability?: { stock: number; reserved: number; available: number };
 };
 
 export type FavoriteEquipment = Equipment & { favoritedAt: string };

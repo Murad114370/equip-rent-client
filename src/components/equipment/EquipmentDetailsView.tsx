@@ -117,6 +117,10 @@ const EquipmentDetailsView = ({ id }: { id: string }) => {
     }
 
     const available = equipment.availableQuantity > 0;
+    const stock = equipment.availability?.stock ?? equipment.availableQuantity;
+    const freeUnits =
+        equipment.availability?.available ?? equipment.availableQuantity;
+    const reservedUnits = equipment.availability?.reserved ?? 0;
 
     const specs = [
         { icon: MapPin, label: "Location", value: equipment.location },
@@ -124,7 +128,7 @@ const EquipmentDetailsView = ({ id }: { id: string }) => {
         {
             icon: Boxes,
             label: "Available Quantity",
-            value: String(equipment.availableQuantity),
+            value: String(freeUnits),
         },
         { icon: Tag, label: "Brand", value: equipment.brand || "—" },
         { icon: Wrench, label: "Model", value: equipment.model || "—" },
@@ -237,17 +241,27 @@ const EquipmentDetailsView = ({ id }: { id: string }) => {
                             <span
                                 className={cn(
                                     "inline-flex items-center gap-1.5 font-semibold",
-                                    available
-                                        ? "text-emerald-700 dark:text-emerald-400"
-                                        : "text-slate-500 dark:text-slate-400"
+                                    !available
+                                        ? "text-slate-500 dark:text-slate-400"
+                                        : freeUnits > 0
+                                            ? "text-emerald-700 dark:text-emerald-400"
+                                            : "text-amber-700 dark:text-amber-400"
                                 )}
                             >
                                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                                {available
-                                    ? `${equipment.availableQuantity} available`
-                                    : "Unavailable"}
+                                {!available
+                                    ? "Unavailable"
+                                    : freeUnits > 0
+                                        ? `${freeUnits} of ${stock} available`
+                                        : "All units reserved"}
                             </span>
                         </div>
+                        {available && reservedUnits > 0 && (
+                            <p className="mt-2 text-xs text-muted-foreground">
+                                {reservedUnits} unit(s) reserved for upcoming dates. Pick your
+                                dates when booking to see exact availability.
+                            </p>
+                        )}
 
                         {/* Add to Favorites ও Book Now পরের ধাপে এখানে বসবে */}
                         {isCustomer && equipment.status === "approved" && (
