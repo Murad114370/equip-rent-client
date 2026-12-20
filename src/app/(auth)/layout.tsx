@@ -3,7 +3,7 @@ import React from 'react';
 const AuthLayout = ({children} : {children: React.ReactNode}) => {
     return (
         <>
-        <h2>Authentication related page</h2>
+        {/* <h2>Authentication related page</h2> */}
           {children}  
         </>
     );
