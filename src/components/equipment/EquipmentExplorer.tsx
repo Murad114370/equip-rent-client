@@ -51,11 +51,18 @@ const gridVariants: Variants = {
 const fieldClass =
   "h-9.5 w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 text-sm outline-none transition-colors focus-visible:border-green-600 focus-visible:ring-2 focus-visible:ring-green-600/20 dark:border-white/10 dark:bg-[#1E293B]/60 dark:text-slate-100 dark:focus-visible:border-emerald-400";
 
-const EquipmentExplorer = () => {
+const EquipmentExplorer = ({
+  initialCategory = "",
+}: {
+  initialCategory?: string;
+}) => {
   const { data: session, isPending } = authClient.useSession();
   const loggedIn = isPending || Boolean(session?.user);
 
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<Filters>({
+    ...DEFAULT_FILTERS,
+    category: initialCategory,
+  });
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
