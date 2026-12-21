@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -62,6 +62,8 @@ const GLOW_ANIMATION = {
     "drop-shadow(0 0 0px rgba(16, 185, 129, 0)) brightness(1)",
   ],
 };
+
+const emptySubscribe = () => () => {};
 
 const Logo = ({ className }: { className?: string }) => (
   <span
@@ -132,13 +134,56 @@ const RoleBadge = ({
   );
 };
 
+const ThemeToggle = ({ className }: { className?: string }) => {
+  const { theme, resolvedTheme, setTheme } = useTheme();
+
+  // Server-এ false, client-এ true: setState ছাড়াই hydration-safe
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  const isDark = (resolvedTheme ?? theme ?? "light") === "dark";
+
+  if (!mounted) {
+    // Same size placeholder: prevents layout shift after hydration
+    return <div aria-hidden="true" className="h-8.5 w-8.5 shrink-0" />;
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label="Toggle light or dark mode"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className={cn(
+        "h-8.5 w-8.5 shrink-0 rounded-lg border border-transparent text-slate-600 hover:border-teal-900/10 hover:bg-teal-900/5 hover:text-teal-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-white/[0.06] dark:hover:text-emerald-300",
+        className
+      )}
+    >
+      <motion.div
+        key={isDark ? "sun" : "moon"}
+        initial={{ rotate: -45, scale: 0.75, opacity: 0 }}
+        animate={{ rotate: 0, scale: 1, opacity: 1 }}
+        transition={{ duration: 0.2 }}
+      >
+        {isDark ? (
+          <Sun className="h-4 w-4 text-emerald-400" />
+        ) : (
+          <Moon className="h-4 w-4 text-teal-900" />
+        )}
+      </motion.div>
+    </Button>
+  );
+};
+
 const Navbar = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, resolvedTheme, setTheme } = useTheme();
   const { scrollY } = useScroll();
 
-  const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -148,19 +193,9 @@ const Navbar = () => {
     | undefined;
   const userRole = user?.role || "customer";
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   useMotionValueEvent(scrollY, "change", (latest) => {
     setScrolled(latest > 16);
   });
-
-  const isDark = (resolvedTheme ?? theme ?? "light") === "dark";
-
-  const handleToggleTheme = () => {
-    setTheme(isDark ? "light" : "dark");
-  };
 
   const handleLogout = async () => {
     setMobileOpen(false);
@@ -184,39 +219,6 @@ const Navbar = () => {
   };
 
   const dashboardActive = pathname.startsWith("/dashboard");
-
-  const ThemeToggle = ({ className }: { className?: string }) => {
-    if (!mounted) {
-      // Same size placeholder: prevents layout shift after hydration
-      return <div aria-hidden="true" className="h-8.5 w-8.5 shrink-0" />;
-    }
-    return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label="Toggle light or dark mode"
-        onClick={handleToggleTheme}
-        className={cn(
-          "h-8.5 w-8.5 shrink-0 rounded-lg border border-transparent text-slate-600 hover:border-teal-900/10 hover:bg-teal-900/5 hover:text-teal-900 dark:text-slate-300 dark:hover:border-white/10 dark:hover:bg-white/[0.06] dark:hover:text-emerald-300",
-          className
-        )}
-      >
-        <motion.div
-          key={isDark ? "sun" : "moon"}
-          initial={{ rotate: -45, scale: 0.75, opacity: 0 }}
-          animate={{ rotate: 0, scale: 1, opacity: 1 }}
-          transition={{ duration: 0.2 }}
-        >
-          {isDark ? (
-            <Sun className="h-4 w-4 text-emerald-400" />
-          ) : (
-            <Moon className="h-4 w-4 text-teal-900" />
-          )}
-        </motion.div>
-      </Button>
-    );
-  };
 
   return (
     <MotionConfig reducedMotion="user">

@@ -11,6 +11,8 @@ import {
   Lock,
   ShieldCheck,
 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { normalizeRole } from "@/lib/roles";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -45,6 +47,42 @@ const STATS = [
   { icon: CalendarClock, label: "Daily · Weekly · Monthly" },
   { icon: ShieldCheck, label: "Secure Stripe Payments" },
 ];
+
+const secondaryButtonClass =
+  "inline-flex h-11 items-center justify-center rounded-lg border border-teal-900/20 bg-white/70 px-6 text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-900/5 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]";
+
+// লগইন ও role অনুযায়ী দ্বিতীয় বাটন
+const SecondaryCta = () => {
+  const { data: session, isPending } = authClient.useSession();
+
+  // session জানার আগে একই মাপের placeholder, যাতে লেখা লাফ না দেয়
+  if (isPending) {
+    return (
+      <div
+        aria-hidden="true"
+        className="h-11 w-full animate-pulse rounded-lg bg-slate-200/70 sm:w-52 dark:bg-white/10"
+      />
+    );
+  }
+
+  const role = normalizeRole(
+    (session?.user as { role?: string } | undefined)?.role
+  );
+
+  const cta = !session?.user
+    ? { label: "List Your Equipment", href: "/signup?role=owner" }
+    : role === "owner"
+      ? { label: "Add Your Equipment", href: "/dashboard/owner/add-equipment" }
+      : role === "admin"
+        ? { label: "Go to Dashboard", href: "/dashboard" }
+        : { label: "My Rentals", href: "/dashboard/customer/my-rentals" };
+
+  return (
+    <Link href={cta.href} className={secondaryButtonClass}>
+      {cta.label}
+    </Link>
+  );
+};
 
 const Banner = () => {
   return (
@@ -106,12 +144,7 @@ const Banner = () => {
                 Browse Equipment
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
-              <Link
-                href="/signup"
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-teal-900/20 bg-white/70 px-6 text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-900/5 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.08]"
-              >
-                List Your Equipment
-              </Link>
+              <SecondaryCta />
             </motion.div>
 
             <motion.ul

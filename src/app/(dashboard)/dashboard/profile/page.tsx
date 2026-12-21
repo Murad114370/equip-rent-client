@@ -33,7 +33,7 @@ const ProfilePage = async () => {
           phone: extra.phone ?? "",
           address: extra.address ?? "",
           role: user.role,
-          createdAt: new Date(extra.createdAt ?? Date.now()).toISOString(),
+          createdAt: extra.createdAt ? new Date(extra.createdAt).toISOString() : "",
         }}
       />
     </div>
