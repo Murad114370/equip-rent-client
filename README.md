@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EquipRent
 
-## Getting Started
+A role-based equipment rental marketplace. Owners list equipment, customers browse, book and pay online, and admins approve listings and manage the platform.
 
-First, run the development server:
+**Live site:** https://equip-rent-client-app.vercel.app
+**Server repo:** https://github.com/Murad114370/equip-rent-server
+**Server API:** https://equip-rent-server-eight.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Key features
+- Email/password and Google sign-in (Better Auth), JWT-verified API and role-based access (Customer, Owner, Admin)
+- Public equipment browsing with server-side search, filters (category, rental type, price, availability), sorting and pagination
+- Equipment details, favorites, booking modal with live availability and price estimate
+- Stripe Checkout payments (test mode) with booking and payment records
+- Customer, Owner and Admin dashboards with tables, role-aware sidebar and analytics charts
+- Admin: approve/reject listings, manage user roles, cancel bookings with Stripe refund
+- Dark/light theme, responsive layout, Framer Motion animations
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech stack
+Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Better Auth (MongoDB adapter), Framer Motion, Recharts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## npm packages
+next, react, better-auth, @better-auth/mongo-adapter, mongodb, framer-motion, recharts, lucide-react, react-toastify, next-themes, tailwindcss, class-variance-authority, shadcn.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run locally
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in the values
+3. `npm run dev`
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+- Customer reviews on the home page are sample content.
+- Payments use Stripe **test mode**. Test card: `4242 4242 4242 4242`, any future date, any CVC.
